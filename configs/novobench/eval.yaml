@@ -1,0 +1,68 @@
+precursor_mass_tol: 15
+isotope_error_range: [0, 1]
+min_peptide_len: 6
+predict_batch_size: 128
+n_beams: 5
+top_match: 5
+accelerator: auto
+devices: 1
+random_seed: 473
+force_load_from_checkpoint: true
+
+n_peaks: 200
+min_mz: 50.0
+max_mz: 2500.0
+min_intensity: 0.01
+remove_precursor_tol: 2.0
+max_charge: 10
+n_workers: 8
+
+dim_model: 512
+n_head: 8
+dim_feedforward: 1024
+n_layers: 9
+max_decoder_iters: 5
+dropout: 0.1
+head_dropout: 0.3
+dim_intensity: null
+max_length: 40
+
+use_imitation: true
+phase1_top_lengths: 5
+phase1_word_beam_size: 5
+
+mass_constrained_decoding: true
+mass_beam_size: 128
+mass_refine_max_mask: 4
+mass_aa_weight: 0.75
+mass_len_weight: 0.05
+fragment_align_eval_beta: 0.25
+
+residues:
+  G: 57.021464
+  A: 71.037114
+  S: 87.032028
+  P: 97.052764
+  V: 99.068414
+  T: 101.04767
+  C+57.021: 160.030649
+  L: 113.084064
+  I: 113.084064
+  N: 114.042927
+  D: 115.026943
+  Q: 128.058578
+  K: 128.094963
+  E: 129.042593
+  M: 131.040485
+  H: 137.058912
+  F: 147.068414
+  R: 156.101111
+  Y: 163.063329
+  W: 186.079313
+  M+15.995: 147.0354
+  N+0.984: 115.026943
+  Q+0.984: 129.042594
+  '+42.011': 42.010565
+  '+43.006': 43.005814
+  '-17.027': -17.026549
+  +43.006-17.027: 25.980265

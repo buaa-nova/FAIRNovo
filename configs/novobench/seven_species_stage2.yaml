@@ -1,0 +1,121 @@
+precursor_mass_tol: 15
+isotope_error_range: [0, 1]
+min_peptide_len: 6
+predict_batch_size: 128
+n_beams: 5
+top_match: 5
+accelerator: auto
+devices: null
+random_seed: 473
+n_log: 1
+save_top_k: 6
+model_save_folder_path: outputs/novobench/seven_species/stage2
+val_check_interval: 1550
+hdf5_dir: null
+dump_hdf5: false
+force_load_from_checkpoint: true
+encoder_init_checkpoint: null
+
+n_peaks: 200
+min_mz: 50.0
+max_mz: 2500.0
+min_intensity: 0.01
+remove_precursor_tol: 2.0
+max_charge: 10
+n_workers: 8
+
+dim_model: 512
+n_head: 8
+dim_feedforward: 1024
+n_layers: 9
+max_decoder_iters: 5
+dropout: 0.1
+head_dropout: 0.3
+dim_intensity: null
+max_length: 40
+
+warmup_iters: 400
+cosine_schedule_period_iters: 15500
+learning_rate: 2.0e-4
+weight_decay: 1e-4
+min_lr_factor: 0.01
+train_label_smoothing: 0.01
+
+clean_spectrum_prob: 0.0
+clean_spectrum_min_peaks: 10
+spectrum_aug_prob: 1.0
+spectrum_aug_drop: 0.10
+spectrum_aug_move: 0.05
+spectrum_aug_jitter: 0.10
+
+ms2_resolution: low
+fragment_align_loss_weight: 0.2
+fragment_align_ions: ["b_z1", "y_z1", "b_z2", "y_z2", "b_h2o_z1", "y_h2o_z1", "b_nh3_z1", "y_nh3_z1"]
+fragment_align_use_null: true
+fragment_align_null_weight: 0.25
+fragment_align_eval_beta: 0.25
+
+encoder_lr_factor: 0.1
+length_lr_factor: 0.3
+length_grad_scale: 0.1
+length_loss_factor: 0.5
+backbone_full_mask_word_loss_factor: 0.5
+length_label_sigma: 1.0
+
+delete_fn_weight: 1.0
+delete_focal_gamma: 2.0
+delete_focal_alpha: 0.7
+delete_keep_mask_threshold: 0.7
+delete_length_sampling_enabled: true
+imitation_multi_error_mask: true
+imitation_mass_constrained: true
+
+phase1_top_lengths: 5
+phase1_word_beam_size: 5
+
+mass_constrained_decoding: true
+mass_beam_size: 128
+mass_refine_max_mask: 4
+mass_aa_weight: 0.75
+mass_len_weight: 0.05
+
+train_batch_size: 1024
+max_epochs: 55
+max_steps: 15500
+num_sanity_val_steps: 0
+calculate_precision: true
+use_imitation: true
+n_word_variants: 1
+limit_val_batches: 1.0
+freeze_encoder: false
+freeze_layers: 0
+validation_oracle_length: false
+
+residues:
+  G: 57.021464
+  A: 71.037114
+  S: 87.032028
+  P: 97.052764
+  V: 99.068414
+  T: 101.04767
+  C+57.021: 160.030649
+  L: 113.084064
+  I: 113.084064
+  N: 114.042927
+  D: 115.026943
+  Q: 128.058578
+  K: 128.094963
+  E: 129.042593
+  M: 131.040485
+  H: 137.058912
+  F: 147.068414
+  R: 156.101111
+  Y: 163.063329
+  W: 186.079313
+  M+15.995: 147.0354
+  N+0.984: 115.026943
+  Q+0.984: 129.042594
+  '+42.011': 42.010565
+  '+43.006': 43.005814
+  '-17.027': -17.026549
+  +43.006-17.027: 25.980265

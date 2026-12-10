@@ -1,0 +1,246 @@
+###
+# FAIRNovo default configuration.
+# Blank entries are interpreted as "None".
+###
+
+###
+# Inference and evaluation parameters.
+###
+
+# Max absolute difference allowed with respect to observed precursor m/z.
+precursor_mass_tol: 15  # ppm
+# Isotopes to consider when comparing predicted and observed precursor m/z's.
+isotope_error_range: [0, 1]
+# The minimum length of predicted peptides.
+min_peptide_len: 6
+# Number of spectra in one inference batch.
+predict_batch_size: 128
+# Candidate count K retained during iterative refinement.
+n_beams: 5
+# Number of PSMs written per spectrum.
+top_match: 5
+# The hardware accelerator to use. Must be one of:
+# "cpu", "gpu", "tpu", "ipu", "hpu", "mps", or "auto".
+accelerator: "auto"
+# The devices to use. Can be set to a positive number int, or the value -1 to
+# indicate all available devices should be used. If left empty, the appropriate
+# number will be automatically selected based on the chosen accelerator.
+devices:
+
+###
+# Training and model architecture parameters.
+###
+
+# Random seed to ensure reproducible results.
+random_seed: 454
+
+# OUTPUT OPTIONS
+# Logging frequency in training steps.
+n_log: 1
+# Save the top k model checkpoints during training. -1 saves all, and leaving
+# this field empty saves none.
+save_top_k: 5
+# Path to saved checkpoints.
+model_save_folder_path: "./checkpoints"
+# Model validation and checkpointing frequency in training steps.
+val_check_interval: 1400
+hdf5_dir:
+dump_hdf5: False
+
+# MODEL LOADING OPTIONS
+# Set to true to force loading model from checkpoint file instead of using trainer.fit()
+# This is useful when you want to update learning rate or other training parameters
+force_load_from_checkpoint: False
+
+# SPECTRUM PROCESSING OPTIONS
+# Number of the most intense peaks to retain, any remaining peaks are discarded.
+n_peaks: 150
+# Min peak m/z allowed, peaks with smaller m/z are discarded.
+min_mz: 50.0
+# Max peak m/z allowed, peaks with larger m/z are discarded.
+max_mz: 2500.0
+# Min peak intensity allowed, less intense peaks are discarded.
+min_intensity: 0.01
+# Max absolute m/z difference allowed when removing the precursor peak.
+remove_precursor_tol: 2.0  # Da
+# Max precursor charge allowed, spectra with larger charge are skipped.
+max_charge: 10
+
+n_workers: 8
+
+# MODEL ARCHITECTURE OPTIONS
+# Dimensionality of latent representations, i.e. peak embeddings.
+dim_model: 512
+# Number of attention heads.
+n_head: 8
+# Dimensionality of fully connected layers.
+dim_feedforward: 1024
+# Number of transformer layers in spectrum encoder and peptide decoder.
+n_layers: 9
+# Number of iterative refinement steps T.
+max_decoder_iters: 5
+# Dropout rate for model weights.
+dropout: 0.1
+# Dropout rate for the correctness projection head (0.0 to disable).
+head_dropout: 0.3
+# Number of dimensions to use for encoding peak intensity.
+dim_intensity:
+# Optional checkpoint path used to initialize only encoder weights before
+# scratch training. Empty disables encoder-only initialization.
+encoder_init_checkpoint:
+# Max decoded peptide length (also used as number of length prediction classes).
+max_length: 40
+
+# LEARNING RATE SCHEDULE
+# 1,396,233 training spectra / bs=1024 -> ~1,364 steps/epoch
+# 30 epochs -> ~40,920 total steps
+warmup_iters: 1400
+cosine_schedule_period_iters: 39520
+learning_rate: 5e-4
+weight_decay: 1e-5
+min_lr_factor: 0.01
+train_label_smoothing: 0.01
+# Training-only random peak dropout. A value of 0.15 masks 15% of
+# non-padding peaks in each training batch. Validation/test are unchanged.
+peak_dropout_prob: 0.0
+spectrum_aug_prob: 0.0
+spectrum_aug_drop: 0.10
+spectrum_aug_move: 0.05
+spectrum_aug_jitter: 0.10
+# Training-only clean-spectrum view. When enabled, spectra are denoised by
+# keeping peaks matched to theoretical b/y ions from the ground-truth peptide,
+# plus a scheduled fraction of unmatched peaks. This teaches signal grouping
+# before adding raw noise back. Validation/test are unchanged.
+clean_spectrum_prob: 0.0
+clean_spectrum_fragment_tol: 0.5
+clean_spectrum_noise_keep_start: 0.0
+clean_spectrum_noise_keep_end: 1.0
+clean_spectrum_noise_warmup: 0.0
+clean_spectrum_noise_ramp_end: 1.0
+clean_spectrum_min_peaks: 1
+# Training auxiliary loss that aligns decoder cleavage/boundary states to
+# observed peaks matching GT b/y ions, including isotope and neutral-loss
+# variants. Disabled by default.
+ms2_resolution:
+fragment_align_loss_weight: 0.0
+fragment_align_tol: 0.5
+fragment_align_sigma: 0.2
+fragment_align_ions: ["b_z1", "b_z2", "y_z1", "y_z2"]
+fragment_align_use_null: false
+fragment_align_null_weight: 0.25
+fragment_align_eval_beta: 0.25
+# Backbone MLM mask curriculum. The default ramps from 15% to 80% masking
+# over the first half of training. Use "long_bootstrap" for slower scratch
+# training or "smooth_mixed" for mixed exposure without a sharp high-mask jump.
+backbone_mask_schedule: linear
+backbone_mask_min_prob: 0.15
+backbone_mask_max_prob: 0.80
+backbone_mask_ramp_end: 0.50
+
+# TRAINING OPTIONS
+train_batch_size: 1024
+max_epochs: 30
+# Leave blank to stop by max_epochs only.
+max_steps:
+num_sanity_val_steps: 0
+calculate_precision: true
+use_imitation: false
+
+tmp_dir:
+
+# LENGTH PREDICTOR PARAMETERS
+encoder_lr_factor: 1.0
+length_lr_factor: 0.3
+length_grad_scale: 0.1
+length_loss_factor: 0.2
+# Extra Stage-1 CE on fully masked, correct-length tokens (disabled by default).
+backbone_full_mask_word_loss_factor: 0.0
+length_label_sigma: 1.0
+
+# DELETE HEAD PARAMETERS (trained in Stage 2 imitation learning)
+# Weight for delete class (class=1) in cross-entropy; >1 penalises missed deletions
+delete_fn_weight: 2.0
+
+# Freeze only the spectrum encoder and train the full decoder/backbone heads.
+freeze_encoder: false
+# Partial freeze: number of early decoder layers to freeze (0 = none frozen).
+# Layers >= freeze_layers are fully trainable. Encoder is always frozen when > 0.
+freeze_layers: 0
+# Focal loss gamma for delete head during IL training (0.0 = disabled, use standard CE)
+# Higher gamma down-weights easy examples, focusing on hard-to-classify tokens
+delete_focal_gamma: 0.0
+
+# Focal loss alpha for delete head class weighting.
+# alpha = weight for delete (minority), 1-alpha = weight for keep (majority).
+# 0.5 = balanced; 0.75 = delete weighted 3x higher than keep.
+delete_focal_alpha: 0.5
+
+# Hard example mining: mask confident-correct-keep positions from delete loss.
+# Positions where GT=keep AND P(keep) > threshold are excluded from loss.
+# 0.0 = disabled; 0.95 = recommended (drops keep:del ratio from 6.8:1 to ~0.9:1).
+delete_keep_mask_threshold: 0.0
+
+# During IL, sample delete-head training inputs from top predicted lengths
+# instead of always using the argmax length.
+delete_length_sampling_enabled: true
+imitation_multi_error_mask: false
+imitation_mass_constrained: false
+
+mass_constrained_decoding: true
+mass_beam_size: 128
+mass_refine_max_mask: 4
+mass_aa_weight: 0.75
+mass_len_weight: 0.05
+
+# During validation/prediction metrics, bypass length/delete/replace iteration
+# and evaluate a single word pass with the ground-truth peptide length.
+validation_oracle_length: false
+# Number of predicted length candidates used in Phase 1 during validation and
+# prediction. Higher values improve length recall at extra inference cost.
+phase1_top_lengths: 5
+# Number of full-word candidates to keep for each Phase 1 length candidate.
+phase1_word_beam_size: 5
+# Number of additional iterations to continue after the first mass-matched
+# Phase2 candidate appears. Higher values can recover from early wrong
+# mass-valid candidates at extra inference cost.
+phase2_early_stop_patience: 2
+
+# Fraction of validation batches to use (0.0-1.0). 1.0 = all. Useful for faster iteration.
+limit_val_batches: 1.0
+
+# WORD PREDICTION VARIANTS
+# Number of random single-UNK variants for word prediction training (K).
+# Total word-head batch = B * n_word_variants. Set 1 to disable (original behavior).
+n_word_variants: 5
+
+# AMINO ACID AND MODIFICATION VOCABULARY
+residues:
+  "G": 57.021464
+  "A": 71.037114
+  "S": 87.032028
+  "P": 97.052764
+  "V": 99.068414
+  "T": 101.047670
+  "C+57.021": 160.030649 # 103.009185 + 57.021464
+  "L": 113.084064
+  "I": 113.084064
+  "N": 114.042927
+  "D": 115.026943
+  "Q": 128.058578
+  "K": 128.094963
+  "E": 129.042593
+  "M": 131.040485
+  "H": 137.058912
+  "F": 147.068414
+  "R": 156.101111
+  "Y": 163.063329
+  "W": 186.079313
+  # Amino acid modifications.
+  "M+15.995": 147.035400    # Met oxidation:   131.040485 + 15.994915
+  "N+0.984": 115.026943     # Asn deamidation: 114.042927 +  0.984016
+  "Q+0.984": 129.042594     # Gln deamidation: 128.058578 +  0.984016
+  # N-terminal modifications.
+  "+42.011": 42.010565      # Acetylation
+  "+43.006": 43.005814      # Carbamylation
+  "-17.027": -17.026549     # NH3 loss
+  "+43.006-17.027": 25.980265      # Carbamylation and NH3 loss

@@ -1,0 +1,108 @@
+precursor_mass_tol: 50
+isotope_error_range: [0, 1]
+min_peptide_len: 6
+predict_batch_size: 2048
+n_beams: 1
+top_match: 1
+accelerator: auto
+devices: null
+random_seed: 454
+n_log: 1
+save_top_k: 4
+model_save_folder_path: outputs/novobench/nine_species/stage1
+val_check_interval: 2440
+hdf5_dir: null
+dump_hdf5: false
+force_load_from_checkpoint: false
+encoder_init_checkpoint: null
+
+n_peaks: 200
+min_mz: 50.0
+max_mz: 2500.0
+min_intensity: 0.01
+remove_precursor_tol: 2.0
+max_charge: 10
+n_workers: 8
+
+dim_model: 512
+n_head: 8
+dim_feedforward: 1024
+n_layers: 9
+max_decoder_iters: 9
+dropout: 0.1
+head_dropout: 0.0
+dim_intensity: null
+max_length: 40
+
+warmup_iters: 1464
+cosine_schedule_period_iters: 60000
+learning_rate: 5e-4
+weight_decay: 1e-5
+min_lr_factor: 0.01
+train_label_smoothing: 0.01
+
+clean_spectrum_prob: 1.0
+clean_spectrum_fragment_tol: 0.5
+clean_spectrum_noise_keep_start: 0.15
+clean_spectrum_noise_keep_end: 0.85
+clean_spectrum_noise_warmup: 0.0
+clean_spectrum_noise_ramp_end: 0.80
+clean_spectrum_min_peaks: 10
+
+ms2_resolution: high
+fragment_align_loss_weight: 0.2
+fragment_align_ions: ["b_z1", "y_z1", "b_z2", "y_z2", "b_h2o_z1", "y_h2o_z1", "b_nh3_z1", "y_nh3_z1"]
+fragment_align_use_null: true
+fragment_align_null_weight: 0.25
+
+backbone_mask_schedule: linear
+backbone_mask_min_prob: 0.15
+backbone_mask_max_prob: 0.85
+backbone_mask_ramp_end: 0.80
+backbone_full_mask_word_loss_factor: 0.5
+
+length_lr_factor: 0.3
+length_grad_scale: 0.1
+length_loss_factor: 0.2
+length_label_sigma: 1.0
+
+train_batch_size: 1024
+max_epochs: 130
+max_steps: 60000
+num_sanity_val_steps: 0
+calculate_precision: true
+use_imitation: false
+n_word_variants: 1
+limit_val_batches: 1.0
+freeze_encoder: false
+freeze_layers: 0
+validation_oracle_length: true
+
+residues:
+  G: 57.021464
+  A: 71.037114
+  S: 87.032028
+  P: 97.052764
+  V: 99.068414
+  T: 101.04767
+  C+57.021: 160.030649
+  L: 113.084064
+  I: 113.084064
+  N: 114.042927
+  D: 115.026943
+  Q: 128.058578
+  K: 128.094963
+  E: 129.042593
+  M: 131.040485
+  H: 137.058912
+  F: 147.068414
+  R: 156.101111
+  Y: 163.063329
+  W: 186.079313
+  M+15.995: 147.0354
+  N+0.984: 115.026943
+  Q+0.984: 129.042594
+  '+42.011': 42.010565
+  '+43.006': 43.005814
+  '-17.027': -17.026549
+  +43.006-17.027: 25.980265
